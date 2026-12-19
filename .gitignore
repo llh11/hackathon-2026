@@ -1,0 +1,19 @@
+# 本地运行数据与日志
+.localdata/
+server.out.log
+server.err.log
+server.pid
+*.tsbuildinfo
+
+# 依赖与本地工具
+/node_modules/
+web/node_modules/
+/vendor/
+__pycache__/
+*.pyc
+.pytest_cache/
+.DS_Store
+
+# 保留构建产物（web/dist）以便直接静态托管
+!web/dist/
+!web/dist/**
