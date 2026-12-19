@@ -20,7 +20,7 @@ from pathlib import Path
 from typing import Any
 from contextlib import closing
 
-from flask import Blueprint, Response, jsonify, request, send_file
+from flask import Blueprint, Response, jsonify, redirect, request, send_file
 import gzip
 from itsdangerous import BadSignature, SignatureExpired, URLSafeTimedSerializer
 
@@ -956,12 +956,7 @@ ul{{margin:0;padding-left:20px;line-height:1.75;font-size:13.5px;color:#dbe7ff}}
 
 @bp.get("/research-b")
 def research_b_page():
-    web_file = Path(__file__).resolve().parent / "web" / "research-b.html"
-    if not web_file.is_file():
-        web_file = Path(__file__).resolve().parent / "research-b.html"
-    if web_file.exists():
-        return Response(web_file.read_text(encoding="utf-8"), mimetype="text/html")
-    return Response("<h1>research-b.html missing</h1>", status=404)
+    return redirect("/demo", code=302)
 
 
 @bp.get("/s/research-b.js")

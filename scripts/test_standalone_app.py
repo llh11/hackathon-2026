@@ -43,9 +43,9 @@ class StandaloneAppTests(unittest.TestCase):
             self.assertEqual(asset.get_data(as_text=True), "asset-ok")
 
     def test_research_and_private_workspace_routes(self):
-        page = self.client.get("/research-b")
-        self.assertEqual(page.status_code, 200)
-        self.assertIn("本机脱敏与数值比较", page.get_data(as_text=True))
+        page = self.client.get("/research-b", follow_redirects=False)
+        self.assertEqual(page.status_code, 302)
+        self.assertEqual(page.headers["Location"], "/demo")
         script = self.client.get("/s/research-b.js")
         self.assertEqual(script.status_code, 200)
         self.assertIn("function compareNumericRuns", script.get_data(as_text=True))
