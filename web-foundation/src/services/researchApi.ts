@@ -349,14 +349,15 @@ export async function uploadPluginBundle(
   return { ok: false, mode: 'offline', error: res.reason };
 }
 
-function buildOfflineB02Compare(doc1Raw: string, doc2Raw: string): B02CompareResponse {
-  const defaultDoc1 =
-    '# 示例文献 A\n这是用于了解文献整理页面的示例文本，不代表真实研究结果。\n标题：Attention Is All You Need\nDOI: 10.48550/arXiv.1706.03762';
-  const defaultDoc2 =
-    '# 示例文献 B\n这是用于了解文献整理页面的示例文本，不代表真实研究结果。\n标题：BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding\nDOI: 10.48550/arXiv.1810.04805';
+const B02_DEFAULT_DOC1 =
+  '# 示例文献 A\n这是用于了解文献整理页面的示例文本，不代表真实研究结果。\n标题：Attention Is All You Need\nDOI: 10.48550/arXiv.1706.03762';
+const B02_DEFAULT_DOC2 =
+  '# 示例文献 B\n这是用于了解文献整理页面的示例文本，不代表真实研究结果。\n标题：BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding\nDOI: 10.48550/arXiv.1810.04805';
 
-  const d1 = doc1Raw.trim() || defaultDoc1;
-  const d2 = doc2Raw.trim() || defaultDoc2;
+function buildOfflineB02Compare(doc1Raw: string, doc2Raw: string): B02CompareResponse {
+
+  const d1 = doc1Raw.trim() || B02_DEFAULT_DOC1;
+  const d2 = doc2Raw.trim() || B02_DEFAULT_DOC2;
 
   const inputs = [
     { doc_id: 'D01', filename: doc1Raw.trim() ? 'custom_paper_1.md' : 'paper_a_transformer_scaling.md', text: d1, sha: '45878d4710cce5ea' },
@@ -464,9 +465,16 @@ export async function executeB02Compare(
   params: { doc1: string; doc2: string; offline: boolean },
   forceLive = false,
 ): Promise<ApiExecutionResult<B02CompareResponse>> {
-  const docs: { filename: string; content: string }[] = [];
-  if (params.doc1.trim()) docs.push({ filename: 'custom_paper_1.md', content: params.doc1.trim() });
-  if (params.doc2.trim()) docs.push({ filename: 'custom_paper_2.md', content: params.doc2.trim() });
+  const docs = [
+    {
+      filename: params.doc1.trim() ? 'custom_paper_1.md' : 'paper_a_transformer_scaling.md',
+      content: params.doc1.trim() || B02_DEFAULT_DOC1,
+    },
+    {
+      filename: params.doc2.trim() ? 'custom_paper_2.md' : 'paper_b_edge_cloud_research.md',
+      content: params.doc2.trim() || B02_DEFAULT_DOC2,
+    },
+  ];
 
   if (forceLive || isEmbeddedInBackendHost(apiBase)) {
     const base = apiBase.trim().replace(/\/+$/, '');
@@ -475,7 +483,7 @@ export async function executeB02Compare(
       {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ docs: docs.length ? docs : null, offline: params.offline }),
+        body: JSON.stringify({ docs, offline: params.offline }),
       },
       6000,
     );

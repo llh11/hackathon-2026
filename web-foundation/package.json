@@ -9,7 +9,8 @@
     "typecheck": "tsc --noEmit",
     "preview": "vite preview",
     "test:privacy": "node --experimental-strip-types --test ../scripts/research-local-privacy.test.mjs",
-    "test:tokendance": "node --experimental-strip-types --test ../scripts/test-tokendance.mjs"
+    "test:tokendance": "node --experimental-strip-types --test ../scripts/test-tokendance.mjs",
+    "test:research-api": "node --experimental-strip-types --test ../scripts/test-research-api.mjs"
   },
   "dependencies": {
     "@fontsource/chakra-petch": "^5.3.1",

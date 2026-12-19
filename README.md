@@ -42,6 +42,7 @@ npm ci
 npm run build
 npm run test:privacy
 npm run test:tokendance
+npm run test:research-api
 ```
 
 前端静态文件生成在 `web-foundation/dist/`。科研页面中的 B03 脱敏和 A/B 数值比较只在浏览器执行。在线文献服务和协作空间使用研序自己的 API。
