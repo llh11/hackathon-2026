@@ -1,21 +1,20 @@
-# Yanxu Research Workspace
+# 研序 · 通用科研工作台
 
-A general research workspace for literature organization, privacy-aware text handling, and numeric review.
+帮助研究者整理文献、保护研究材料，并复核常见统计信息。
 
-## Source package
+## 在线项目
 
-Download `research-workspace-source.zip` from this repository. It contains the React frontend source and the isolated research backend module.
+https://research.teamagents.top
 
-## Live project
+## 项目结构
 
-[research.teamagents.top](https://research.teamagents.top)
+- `web-foundation/`：React 前端和生产构建配置。
+- `research_b_kit.py`：科研工作台后端模块。
+- `research-b.html`、`research-b.js`：科研工具页面。
+- `research-workspace-source.zip`：可下载的完整源码包。
 
-The project runs on the isolated research service at port 18270. The production TeamAgent main site is not part of this repository deployment.
+## 本地构建前端
 
-## Frontend
+进入 `web-foundation/` 后运行 `npm ci` 和 `npm run build`。
 
-The frontend source is in `web-foundation/`. Install dependencies with `npm ci`, then create the production bundle with `npm run build`.
-
-## Backend
-
-The research API module is `research_b_kit.py`. Runtime data remains on the isolated server and is not included in the source package.
+科研工具提供整理和核查线索。重要结论请回到原始文献和数据复核。
