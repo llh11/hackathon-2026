@@ -12,6 +12,7 @@ import { NotFoundPage } from '@/pages/NotFoundPage';
 import { WorkspacePage } from '@/pages/WorkspacePage';
 import { CurveDigitizerPage } from '@/pages/CurveDigitizerPage';
 import { ThresholdLabPage } from '@/pages/ThresholdLabPage';
+import { TokenDancePage } from '@/pages/TokenDancePage';
 
 export function App() {
   return (
@@ -28,6 +29,7 @@ export function App() {
             <Route path="/showcase/:slug" element={<ProjectDetailPage />} />
             <Route path="/lab" element={<RouteLabPage />} />
             <Route path="/workspace" element={<WorkspacePage />} />
+            <Route path="/ai" element={<TokenDancePage />} />
             <Route path="/tools/curve-digitizer" element={<CurveDigitizerPage />} />
             <Route path="/tools/threshold-lab" element={<ThresholdLabPage />} />
             <Route path="*" element={<NotFoundPage />} />

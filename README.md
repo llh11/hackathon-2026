@@ -7,6 +7,7 @@
 - 宣传页与功能入口：<https://research.teamagents.top/>
 - 个人与团队工作区：<https://research.teamagents.top/workspace>
 - 文献整理、隐私处理、数值复核和 AI 辅助：<https://research.teamagents.top/demo>
+- TokenDance AI 授权与对话：<https://research.teamagents.top/ai>
 - 项目源码：<https://github.com/llh11/hackathon-2026>
 
 ## 当前功能
@@ -20,7 +21,7 @@
 - 上传科研图表后标定坐标、沿曲线采点并导出 CSV。
 - 对有序数列计算描述性统计、比较候选分界并导出 CSV。
 - 运行科研工具后查看结果案例卡、展开来源线索并打印。
-- 经用户授权后调用 TokenDance AI。模型、额度和恢复操作以授权账号及 TokenDance 返回信息为准。
+- 经用户 OAuth/PKCE 授权后调用 TokenDance AI，模型列表来自实时目录。Key 仅保存在当前标签页内存，模型请求从浏览器直连 TokenDance 并携带应用归因。每次调用按平台价格扣费，并按平台返回提示处理余额和额度问题。
 
 案例卡中的内置数据是功能示例。实际研究结论、引文、统计结果和隐私处理结果都需要使用者回到原文、原始数据与研究方案核对。浏览器本地脱敏不能代替机构审批或专业隐私审查。
 

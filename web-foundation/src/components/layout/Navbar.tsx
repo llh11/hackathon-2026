@@ -23,6 +23,7 @@ export function Navbar() {
           <Link className={`nav-pill-link ${sectionActive('case-card') ? 'is-active' : ''}`} to={homeLink('case-card')}>案例卡</Link>
           <Link className={`nav-pill-link ${pathname === '/showcase' || pathname.startsWith('/showcase/') ? 'is-active' : ''}`} to="/showcase">科研工具</Link>
           <Link className={`nav-pill-link ${pathname === '/workspace' ? 'is-active' : ''}`} to="/workspace">个人与团队空间</Link>
+          <Link className={`nav-pill-link ${pathname === '/ai' ? 'is-active' : ''}`} to="/ai">AI 助手</Link>
         </nav>
       </div>
     </header>

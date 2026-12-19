@@ -58,6 +58,13 @@ export const APP_ROUTES: RouteMeta[] = [
     showInNav: true,
   },
   {
+    path: '/ai',
+    title: 'TokenDance AI 助手',
+    code: '09',
+    description: '通过 PKCE 授权后使用实时模型目录中的科研助手，费用按 TokenDance 平台价格扣除',
+    showInNav: true,
+  },
+  {
     path: '/tools/curve-digitizer',
     title: '曲线图采点',
     code: '07',

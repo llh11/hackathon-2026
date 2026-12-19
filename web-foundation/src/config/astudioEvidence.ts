@@ -4,7 +4,7 @@
 export interface ResearchChecklistItem {
   id: string;
   label: string;
-  status: 'ready' | 'pending-team';
+  status: 'ready' | 'optional';
   detail: string;
 }
 
@@ -31,7 +31,7 @@ export const RESEARCH_EVIDENCE: ResearchEvidenceConfig = {
   statusNote: '文献来源核对、敏感文本处理、常见数值复核和案例卡生成可在科研实演中直接使用。运行状态与结果以当前服务返回为准。',
   initRecord: {
     command: 'GET /api/research-b/status · POST /api/research-b/astudio/init',
-    workspace: '研序独立科研空间：https://research.teamagents.top/research-b · 个人与团队协作：https://research.teamagents.top/workspace',
+    workspace: '研序科研实演：https://research.teamagents.top/demo · 个人与团队协作：https://research.teamagents.top/workspace',
     loadedPacks: '文献整理与来源核对 / 本地隐私处理 / 规则数值复核 / 案例卡导出',
     anchorContract: '保留文档名称、段落锚点、检查规则与需要人工复核的提示。',
   },
@@ -47,7 +47,7 @@ export const RESEARCH_EVIDENCE: ResearchEvidenceConfig = {
     jsonPreview: JSON.stringify(
       {
         schema: '研序科研服务状态与功能目录',
-        public_sandbox: 'https://research.teamagents.top/research-b',
+        public_sandbox: 'https://research.teamagents.top/demo',
         source: '研序科研服务',
         capabilities: ['literature-and-citation-check', 'browser-local-privacy-redaction', 'numeric-review', 'team-workspace', 'curve-digitizer', 'threshold-explorer'],
         document_formats: ['pdf', 'docx', 'md', 'txt'],
@@ -78,9 +78,9 @@ export const RESEARCH_EVIDENCE: ResearchEvidenceConfig = {
     },
     {
       id: 'chk-video',
-      label: '可选 AI 服务连接',
-      status: 'pending-team',
-      detail: '可以使用本机 llama.cpp 模型。使用 TokenDance 云端模型时，需由用户完成 OAuth 授权。',
+      label: 'TokenDance AI 连接',
+      status: 'optional',
+      detail: '支持 PKCE 授权与实时模型目录。授权密钥只保存在当前标签页内存，模型调用按平台价格从授权账户扣费。',
     },
   ],
 };

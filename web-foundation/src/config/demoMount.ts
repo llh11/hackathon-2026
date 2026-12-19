@@ -24,7 +24,7 @@ export const DEMO_MOUNT_CONFIG: DemoMountConfig = {
     {
       id: 'slot-team-sandbox',
       label: '研序科研材料工具',
-      url: '/research-b',
+      url: '/demo',
       badge: 'YANXU WORKSPACE',
       description: '文献整理、隐私处理、数值核查和 TokenDance AI 辅助工具',
     },
@@ -48,7 +48,7 @@ export const DEMO_MOUNT_CONFIG: DemoMountConfig = {
       step: '01',
       title: '打开研序科研工具',
       detail: '在研序内打开文献整理、隐私处理、数值核查和 AI 助手。',
-      code: "url: '/research-b'",
+      code: "url: '/demo'",
     },
     {
       step: '02',

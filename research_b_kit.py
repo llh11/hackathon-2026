@@ -1058,7 +1058,7 @@ def api_astudio_init():
         "checked_at": _now_str(),
         "service": "研序科研工作台",
         "workspace": f"{PUBLIC_URL}/workspace",
-        "research_tools": f"{PUBLIC_URL}/research-b",
+        "research_tools": f"{PUBLIC_URL}/demo",
         "model_connection": "本机 llama.cpp 可从浏览器设置为回环地址连接；TokenDance 需要使用者自行授权。",
         "data_handling": "B03 敏感文本在浏览器本地处理。调用本接口不会接收研究文本。",
         "plugins": _plugin_status(),

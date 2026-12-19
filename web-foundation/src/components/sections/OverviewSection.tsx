@@ -264,9 +264,9 @@ export function OverviewSection() {
               <div className="astudio-checklist">
                 {RESEARCH_EVIDENCE.submissionChecklist.map((item) => (
                   <div key={item.id} className="astudio-check-row">
-                    <span className={`demo-status-pill ${item.status === 'ready' ? 'is-pass' : 'is-danger'}`}>
+                    <span className={`demo-status-pill ${item.status === 'ready' || item.status === 'optional' ? 'is-pass' : 'is-danger'}`}>
                       {item.status === 'ready' ? <CheckCircle2 size={12} /> : <Clock3 size={12} />}
-                      <span>{item.status === 'ready' ? '已就绪' : '待合龙'}</span>
+                      <span>{item.status === 'ready' ? '已就绪' : '按需连接'}</span>
                     </span>
                     <div>
                       <strong style={{ fontSize: 12.5, display: 'block' }}>{item.label}</strong>
