@@ -20,7 +20,7 @@ export const siteData: SiteConfig = {
       '清晰可信的科研工作台',
     ],
     description:
-      '把文献整理、研究材料保护和数据核查放进同一个清晰的工作流程。AI 帮你处理繁琐步骤，你可以随时回到来源核对结果。',
+      '以 TeamAgent 的论文工作区和实验复现流程为基础，连接章节协作、文献核验与运行证据；科研工作台补充隐私处理和常见数据复核。',
     redlines: [
       { label: '0 假引文', status: 'pass' },
       { label: '0 隐私泄露', status: 'pass' },

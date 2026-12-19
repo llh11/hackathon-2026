@@ -14,7 +14,7 @@ export function Navbar() {
         <nav className="nav-pill-group" aria-label="主导航">
           <a className="nav-pill-link is-active" href="/">首页</a>
           <a className="nav-pill-link" href="/research-b">科研工具</a>
-          <a className="nav-pill-link" href="/app">项目空间</a>
+          <a className="nav-pill-link" href="https://www.teamagents.top/app">TeamAgent 论文工作区</a>
         </nav>
       </div>
     </header>

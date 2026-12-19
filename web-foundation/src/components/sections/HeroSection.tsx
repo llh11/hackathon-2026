@@ -22,7 +22,7 @@ const SLIDE_TO_DEMO_TAB: Record<string, DemoTabId> = {
  */
 export function HeroSection() {
   const { hero } = siteData;
-  const { setActiveDemoTab, setActiveSection } = useFoundation();
+  const { setActiveDemoTab } = useFoundation();
   const [activeSlideId, setActiveSlideId] = useState(hero.stageSlides[0]?.id ?? '');
   const heroRef = useRef<HTMLElement | null>(null);
 
@@ -144,8 +144,7 @@ export function HeroSection() {
     if (tabId) {
       setActiveDemoTab(tabId);
     }
-    setActiveSection('demo');
-    smoothScrollToSectionId('demo');
+    window.location.assign('/research-b');
   };
 
   const handleSelectSlide = (slideId: string) => {
