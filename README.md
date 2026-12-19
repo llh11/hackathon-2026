@@ -1,114 +1,80 @@
-# 研序 · 通用科研工作台（独立项目）
+# 研序 · 通用科研工作台
 
-> 把文献整理、隐私保护、数据核查与团队协作，放进同一条可复核的科研工作流。
+研序是一个独立的科研协作项目，面向个人研究者和团队。它把研究项目、章节分工、协作记录、科研工具和结果整理放在同一工作空间中。项目拥有自己的页面、账号、数据和服务。
 
-研序（Yanxu）是一个**独立部署的科研协作平台**：宣传实演站 + 科研工具工作台 + 团队/个人协作空间。
-它部署在 `research.teamagents.top`，但**不跳转、不引流到其它站点**。本仓库即研序项目本体，可独立运行。
-协作底座与工作空间界面参考并复用了 [TeamAgent](https://github.com/llh11/TeamAgent) 的账号、团队、项目、任务、对话、资料库与论文工作区能力，
-并在底部致谢区注明来源；研序拥有独立的运行入口、数据目录与界面品牌。
+## 在线入口
 
-完整项目介绍见 [docs/项目介绍.md](docs/项目介绍.md)。
+- 宣传页与功能入口：<https://research.teamagents.top/>
+- 个人与团队工作区：<https://research.teamagents.top/workspace>
+- 文献整理、隐私处理、数值复核和 AI 辅助：<https://research.teamagents.top/demo>
+- 项目源码：<https://github.com/llh11/hackathon-2026>
 
-## 一眼看懂
+## 当前功能
 
-| 入口 | 路径 | 内容 |
-| --- | --- | --- |
-| 宣传与实演站 | `/` | 首页总览、`/demo` 实演 DEMO、`/architecture` 端云架构、`/card` 一页案例卡、`/showcase` 插件库（B01–B06）、`/lab` 实验室 |
-| 科研工作台 | `/research-b` | 文献与引文 B02、隐私与实验对比 B03、数值核查 B04、科研流程 B01、趣研实验室 B06、曲线寻峰 B05（Canvas 取点/CSV/点列）、团队协同面板（真实 SQLite 成员/任务/论文 + 任务回写）、个人/团队空间切换、我的记录、AI 助手（TokenDance OAuth + 服务端适配器透明回退） |
-| 协作空间 | `/app` | 账号注册登录、团队、科研/研发/通用项目、任务、对话、资料库、论文工作区、经验库等（由 TeamAgent 协作底座适配为研序） |
-| 科研接口 | `/api/research-b/*` | 宣传页与工作台使用的全部科研能力 API；`/mcp` 由协作底座原生 MCP 托管，统一暴露 28 个协作工具 + 8 个科研工具（B01–B06 / 案例卡 / 团队协同） |
+- 个人账号、团队和邀请码加入。
+- 研究项目、论文模板、章节负责人和审核人。
+- 章节编辑锁、版本检查、修订记录、批注、审核状态、工作项和活动记录。
+- 浏览器本地文本脱敏，支持常见个人信息和自定义词，处理前可检查文本。
+- 通过公开来源查询文献元数据，并核对 DOI 与标题线索。
+- 按规则复核常见样本量、比例、均值和范围问题。
+- 上传科研图表后标定坐标、沿曲线采点并导出 CSV。
+- 对有序数列计算描述性统计、比较候选分界并导出 CSV。
+- 运行科研工具后查看结果案例卡、展开来源线索并打印。
+- 经用户授权后调用 TokenDance AI。模型、额度和恢复操作以授权账号及 TokenDance 返回信息为准。
 
-## 本地一键运行（零数据库配置）
+案例卡中的内置数据是功能示例。实际研究结论、引文、统计结果和隐私处理结果都需要使用者回到原文、原始数据与研究方案核对。浏览器本地脱敏不能代替机构审批或专业隐私审查。
+
+## 项目结构
+
+- `web-foundation/`：React 单页应用、宣传页、工具入口和构建配置。
+- `research_collab.py`：研序独立的个人/团队空间、论文章节、批注和审核服务。
+- `research_b_kit.py`：研序科研工具和 TokenDance 接口。
+- `research_app.py`：独立 Flask / WSGI 服务入口，不加载 TeamAgent 应用。
+- `research-b.html`、`research-b.js`：研序材料处理工具界面。
+- `TEAMAGENT_ALIGNMENT.md`：协作流程的参考关系与独立实现说明。
+
+## 构建前端
+
+```bash
+cd web-foundation
+npm ci
+npm run build
+npm run test:privacy
+```
+
+前端静态文件生成在 `web-foundation/dist/`。科研页面中的 B03 脱敏和 A/B 数值比较只在浏览器执行。在线文献服务和协作空间使用研序自己的 API。
+
+## 运行独立 API
 
 ```powershell
-# 在仓库根目录；建议使用独立虚拟环境
-python -m pip install -r collab/requirements.txt pytest pypdf python-docx
-python run.py
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+pip install -r requirements.txt
+$env:YANXU_DATA_DIR = "$PWD\.data"
+$env:YANXU_WEB_DIST = "$PWD\web-foundation\dist"
+gunicorn --bind 127.0.0.1:18270 research_app:app
 ```
 
-打开 <http://127.0.0.1:18300/>。本地默认 `YANXU_SQLITE=1`，数据写入 `.localdata/`（已 gitignore），无需 MySQL。
-首次注册：在 `/app` 注册账号（本地默认不强制邮箱/图形验证码；`YANXU_SIGNUP_CHECKS=1` 可恢复），或直接调用 `POST /api/accounts/register`。
-
-生产环境将连接信息指向独立部署的 MySQL（`TEAMAGENT_MYSQL_*`，内部变量名保持不变以兼容既有部署），设置 `YANXU_PUBLIC_URL=https://research.teamagents.top`，
-参考 `deploy/`。
-
-本地验收演示数据只保存在开发机的 `.localdata/`（不会进入仓库）：包含 5 名真人成员的「研序科研协作组」、6 个不同状态任务与 1 篇论文的 5 个章节。
-演示账号与个人 MCP Token 请在本机通过 `/app` 获取，不在公开 README 中记录密码。
-当前机器未配置云端模型密钥、本地 4B 推理服务不可达；服务端会如实披露并回退到确定性规则/建议，不会伪造模型调用。
-
-## 核心能力
-
-| 模块 | 说明 |
-| --- | --- |
-| B01 科研流程 | Cronbach α、分维度 CITC、三线表、异构记录转 CSV、SHA-256 输入清单 |
-| B02 文献对比 | `doc_anchor_lib` 段落锚点、定量指标横向对比、Crossref/arXiv 核验、零幻觉 BibTeX |
-| B03 隐私护栏 | 可逆脱敏、泄露审计、Run A/B 单变量隔离、端侧 4B 探活与正则回退 |
-| B04 数值排雷 | 样本量合计、百分比闭合、GRIM、p 值区间、表文一致、中性措辞门禁 |
-| B05 曲线寻峰 | Canvas 取点 / CSV / 点列 → 峰值谷值、线性拟合 R²、积分面积、核对案例卡 |
-| B06 趣研实验室 | 临界点分割、置换检验、幽默短论文与一页总结卡 |
-| 一页案例卡 | 深空/印刷双模、离线零 CDN、锚点与审计轨迹可展开 |
-| 协作底座 | 账号、团队、项目、任务、对话、资料库、论文工作区；`/research-b` 团队面板读取真实 `hub.sqlite3` 并支持任务回写 |
-| 统一 MCP | `/mcp` 共 36 个工具：28 个协作工具 + 8 个科研工具；个人 MCP Token 在 `/app`「工具箱 → 个人接入」生成 |
-
-## 目录结构
-
-```text
-├─ run.py                       本地一键启动（宣传站 + /research-b + /app + API）
-├─ web/                         研序宣传与实演站（React 19 + Vite 6 + TypeScript）
-│  ├─ src/                      源码：完整多路由页面、实演 DEMO、插件实验台（B01/B05/B06）
-│  ├─ dist/                     构建产物（仓库内保留，便于直接静态托管）
-│  └─ tests/curveLab.test.mjs   B05 曲线寻峰算法 Node 测试
-├─ research/                    科研能力后端（Flask Blueprint）
-│  ├─ research_b_kit.py         B01–B06 / 案例卡 / 插件热插拔 / 研序 /init 复现包 / 个人记录 / 团队协同 / AI 适配 API
-│  ├─ plugins/                  确定性科研插件与算法库（无第三方运行时依赖为主）
-│  │  ├─ doc_anchor_lib/        B02 文档解析与段落锚点
-│  │  ├─ cite_verify_lib/       B02 Crossref/OpenAlex/arXiv 零幻觉引文核验
-│  │  ├─ privacy_vault_lib/     B03 可逆脱敏、泄露审计与隔离改参对比
-│  │  ├─ numeric_audit_lib/     B04 5 类统计复算与中性措辞门禁
-│  │  ├─ report_card_lib/       一页案例卡（深空展示 + @media print 学术三线表）
-│  │  ├─ research_workflow_lib/ B01 Cronbach α / 三线表 / 异构记录转 CSV / SHA-256
-│  │  ├─ ignobel_lab/           B06 临界点检测、置换检验、幽默短论文
-│  │  ├─ synthetic_bench_gen/   合成盲测样例生成器
-│  │  └─ billing_retry_client/  TokenPay 计量客户端
-│  ├─ web/                      科研工作台页面（research-b.html / research-b.js）
-│  └─ data 默认落在 .localdata/（运行时生成）
-├─ collab/                      协作底座与界面（由 TeamAgent hub 适配 + 统一 /mcp 与科研工具注册）
-├─ shared/                      协作底座共用模块（含本地 SQLite 验收模式）
-├─ deploy/                      research.teamagents.top 的 nginx 模板与 systemd 单元
-├─ docs/项目介绍.md              项目定位、功能亮点、About 文案与验收摘要
-├─ docs/宣传页功能实现对照表.md   宣传页每一条承诺 → 代码位置 → 验证方式
-└─ tests/                       pytest 用例（科研接口 + 独立应用集成）
-```
-
-## 验证
+使用已安装的 Python 依赖运行工作区流程检查：
 
 ```powershell
-# 科研工作台接口 + 确定性算法 + 独立应用集成（本地 SQLite）
-python -m pytest tests -q
-
-# 宣传站类型检查 / 构建 / B05 算法测试
-cd web
-node node_modules/typescript/bin/tsc --noEmit -p tsconfig.app.json
-node node_modules/vite/bin/vite.js build
-node --test tests/curveLab.test.mjs
+python -m unittest discover -s scripts -p "test_*.py" -v
 ```
 
-当前结果：`pytest` 26 项通过，B05 前端算法测试 3 项通过，`POST /api/research-b/run/repro` 9 项检查通过（约 1.4 秒），宣传站构建成功。
+宣传页静态文件、API、账号和研究数据部署在研序子域及独立服务环境。TeamAgent 主站、仓库、账号、数据库和运行服务与研序分开。
 
-## 宣传页打不开问题（本地已定位并修复）
+## 致谢
 
-- 生产站点曾出现 HTML 可返回、但 `/assets/index-*.js` 被旧 SPA 回退 HTML 接管导致白屏；本地 `run.py` 的静态资源路由已用 `os.path.commonpath` 严格校验并返回真实 JS/CSS（`/` 及 `/assets/*` 均 200）。
-- 协作工作台曾因打包 JS 中请求头名被替换成非 ISO-8859-1 字符（`X-研序-Entry`）而卡在“正在等待工作台资源”；已改为 `X-Yanxu-Entry`，后端兼容新旧请求头，静态资源加 `no-store` 并对脚本 URL 加版本查询串，避免旧缓存。
-- 生产环境需按 `deploy/` 更新静态构建产物与反向代理规则，确保 SPA fallback 只作用于前端路由，不拦截 `/assets/*`。
+研序感谢 TeamAgent 在科研协作流程设计方面提供的参考。研序保持独立产品与独立工作区。
 
-## 透明披露
+## 本机 Qwen3 4B 模型
 
-- 未配置 `YANXU_CLOUD_API_KEY` 时，云端模型增强与 `/api/research-b/ai/chat` 返回 `mode=deterministic_fallback`、`configured=false`，不会伪装成模型生成；配置后自动切换真实模型并在响应中披露模型名。
-- 本地 4B 推理服务不可达时，B03 在 0.9 秒内探活失败并回退正则护栏，结果与 `privacy_audit.jsonl` 标记 `local_4b_probe.attempted=true`、`reachable=false`、`fallback=regex_guard`。
-- 外部学术接口（Crossref / arXiv / OpenAlex）不可达或超时时，相应引文标记 `UNVERIFIED` 且不写入 BibTeX。
+项目可选连接本机 `llama.cpp` OpenAI 兼容服务。GGUF 模型、研究问题、上下文和模型回复均留在运行该模型的电脑上。网页只允许访问本机回环地址，不会把本地模型数据转发给研序服务器或 TokenDance。
 
-## 与 TeamAgent 的关系（致谢）
+在 PowerShell 中启动本机 Qwen3 4B 服务：
 
-- 研序的协作底座（账号、团队、项目、任务、对话、资料库、论文工作区等）与工作空间界面来自 TeamAgent 项目，并针对研序做了独立站点适配（品牌、入口、Cookie 范围、科研默认项目类型、科研工作台与宣传站路由）。
-- 研序与 TeamAgent 的数据、Cookie 与运行目录相互独立；研序页面不在致谢区之外导向其它站点。
-- 感谢 TeamAgent、讯飞 AStudio、Spark-X2.6、TokenDance、Crossref、arXiv、OpenAlex 等开源项目与公共服务。
+```powershell
+.\scripts\start-local-llama.ps1
+```
+
+默认使用 `G:\models\qwen3-4b\Qwen3-4B-Instruct-2507-UD-Q2_K_XL.gguf` 和 `G:\tools\llama.cpp\vulkan\llama-server.exe`，仅绑定 `127.0.0.1:9931`，并只允许 `https://research.teamagents.top` 发起浏览器连接。首页工作台和科研材料页都提供「本机模型」连接与问答入口。浏览器首次访问本机服务时，如出现本机网络访问提示，请确认允许该研序页面访问本机模型。TokenDance 是另一个需授权、按平台计费的云端选项。
