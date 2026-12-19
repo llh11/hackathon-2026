@@ -42,7 +42,7 @@ export async function buildTokenDanceAuthorizationUrl(): Promise<string> {
   authorizationUrl.searchParams.set('code_challenge', challenge);
   authorizationUrl.searchParams.set('code_challenge_method', 'S256');
   authorizationUrl.searchParams.set('app_url', TOKENDANCE_APP_URL);
-  authorizationUrl.searchParams.set('key_name', '测试项目');
+  authorizationUrl.searchParams.set('key_name', '研序科研助手');
   return authorizationUrl.toString();
 }
 

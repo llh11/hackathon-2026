@@ -36,7 +36,7 @@ export function TokenDancePage() {
       .then((available) => {
         if (!active) return;
         setModels(available);
-        setModel(available.includes('deepseek-v3.2') ? 'deepseek-v3.2' : available[0] || '');
+        setModel(available.includes('deepseek-flash-latest') ? 'deepseek-flash-latest' : available[0] || '');
       })
       .catch((cause: unknown) => {
         if (active) setError(cause instanceof Error ? cause.message : '读取模型目录失败。');
