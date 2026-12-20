@@ -50,7 +50,7 @@
     "page": 1,
     "seq": 6,
     "kind": "text",
-    "text": "Group A accounted for 63.0% and Group B accounted for 49.0% of the sample.\nThe reported shares therefore sum to 112.0%, which exceeds the full sample.",
+    "text": "Group A accounted for 63.0% and Group B accounted for 49.0% of the sample.\nThe reported shares total 112.0%, exceeding the full sample.",
     "block": "percentage"
   },
   {
@@ -68,7 +68,7 @@
     "page": 1,
     "seq": 8,
     "kind": "text",
-    "text": "For the secondary scale (N = 23), M = 3.45 (SD = 1.02), indicating a moderate rating.\nA GRIM consistency check at this sample size cannot reproduce the reported mean from an\ninteger total score.",
+    "text": "For the secondary scale (N = 23), M = 3.45 (SD = 1.02), indicating a moderate rating.\nThe reported mean cannot arise from an integer total score at this sample size.",
     "block": "grim"
   },
   {

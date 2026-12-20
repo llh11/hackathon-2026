@@ -168,7 +168,7 @@ TRAPPED_PAPER: dict[str, Any] = {
                 "percentage",
                 [
                     "Group A accounted for 63.0% and Group B accounted for 49.0% of the sample.",
-                    "The reported shares exceed the full sample and do not close to 100%.",
+                    "The reported shares total 112.0%, exceeding the full sample.",
                 ],
             ),
             _heading("2. Secondary Scale", "secondary_heading"),

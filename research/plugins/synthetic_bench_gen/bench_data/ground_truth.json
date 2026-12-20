@@ -263,9 +263,9 @@
   },
   "checksums_sha256": {
     "clean_paper.pdf": "1ed7cf0a3561157cc394e22e7109b2c7d2be5e7e8254e2de1640bf5939a0e6ed",
-    "trapped_paper.pdf": "72bec4ec56900a238905a758d1edee5f33a45dac7b2b6e5bbde2ee271bf9a82a",
+    "trapped_paper.pdf": "1d8fe6b316b0b9b167263e2c564118dc7b25b11552255bc3b5c94db99de4800a",
     "private_dataset.csv": "aa1cac04514d297b0f078bd02db074f0a93b9479ffe6f140971c9b7166203f54",
     "clean_paper.chunks.json": "15b55220e30f6be4999458e5221db5c353025ea39d0edc79b599005227d14fd1",
-    "trapped_paper.chunks.json": "bbff915af54386c5420994cf20fd6dd14d87addd9cc1b8f547bf0ce668f75b00"
+    "trapped_paper.chunks.json": "5e081ff8913f3bf9961dc007120f3467e9592cf576a642dc696b4cea1a8d00bc"
   }
 }

@@ -22,7 +22,7 @@ endobj
 << /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 8 0 R >>
 endobj
 8 0 obj
-<< /Length 1611 >>
+<< /Length 1603 >>
 stream
 BT
 /F2 15.00 Tf
@@ -69,7 +69,7 @@ ET
 BT
 /F1 10.00 Tf
 1 0 0 1 50.00 635.00 Tm
-(The reported shares exceed the full sample and do not close to 100%.) Tj
+(The reported shares total 112.0%, exceeding the full sample.) Tj
 ET
 BT
 /F2 11.50 Tf
@@ -197,10 +197,10 @@ xref
 0000000421 00000 n 
 0000000640 00000 n 
 0000000786 00000 n 
-0000002448 00000 n 
-0000002595 00000 n 
+0000002440 00000 n 
+0000002587 00000 n 
 trailer
 << /Size 11 /Root 1 0 R /Info 6 0 R >>
 startxref
-4265
+4257
 %%EOF
