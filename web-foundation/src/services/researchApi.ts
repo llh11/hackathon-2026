@@ -464,6 +464,7 @@ export async function executeB02Compare(
   apiBase: string,
   params: { doc1: string; doc2: string; offline: boolean },
   forceLive = false,
+  files: File[] = [],
 ): Promise<ApiExecutionResult<B02CompareResponse>> {
   const docs = [
     {
@@ -478,24 +479,53 @@ export async function executeB02Compare(
 
   if (forceLive || isEmbeddedInBackendHost(apiBase)) {
     const base = apiBase.trim().replace(/\/+$/, '');
+    const requestOptions: RequestInit = files.length > 0
+      ? {
+          method: 'POST',
+          body: (() => {
+            const form = new FormData();
+            for (const file of files) form.append('files', file, file.name);
+            const pasted = docs
+              .filter((doc) => doc.content.trim())
+              .map((doc) => `# ${doc.filename}\n${doc.content}`)
+              .join('\n\n');
+            if (pasted) form.set('text', pasted);
+            form.set('offline', String(params.offline));
+            return form;
+          })(),
+        }
+      : {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ docs, offline: params.offline }),
+        };
     const res = await fetchJsonWithTimeout<B02CompareResponse>(
       `${base}/api/research-b/run/compare`,
-      {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ docs, offline: params.offline }),
-      },
+      requestOptions,
       6000,
     );
     if (res.ok) {
       return { data: res.data, source: 'live', latencyMs: res.latencyMs };
+    }
+    if (files.length > 0) {
+      return {
+        data: buildOfflineB02Compare(params.doc1, params.doc2),
+        source: 'offline',
+        latencyMs: res.latencyMs,
+        fallbackReason: `所选文件未完成服务器处理，文件没有保存或加入离线示例。${res.reason}`,
+      };
     }
     const localData = buildOfflineB02Compare(params.doc1, params.doc2);
     return { data: localData, source: 'offline', latencyMs: res.latencyMs, fallbackReason: res.reason };
   }
 
   const localData = buildOfflineB02Compare(params.doc1, params.doc2);
-  return { data: localData, source: 'offline', latencyMs: localData.elapsed_ms };
+  return {
+    data: localData,
+    source: 'offline',
+    latencyMs: localData.elapsed_ms,
+    ...(files.length > 0 ? { fallbackReason: '当前未连接研序服务，所选文件没有上传或加入离线示例。' } : {}),
+  };
 }
 
 function buildOfflineB03Private(params: {

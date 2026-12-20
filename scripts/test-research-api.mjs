@@ -66,3 +66,39 @@ test('development preview keeps B02 on its local fallback unless a backend is co
   assert.equal(result.data.summary.doc_count, 2);
   assert.equal(result.data.summary.verified_count, 2);
 });
+
+test('live B02 uploads selected files as multipart data without losing pasted text', async (t) => {
+  installBrowser(t, '');
+  let request;
+  globalThis.fetch = async (url, options) => {
+    request = { url, options };
+    return successfulResponse();
+  };
+  const file = new File(['Research methods and DOI: 10.1234/example'], 'methods.txt', { type: 'text/plain' });
+
+  const result = await executeB02Compare('', {
+    doc1: 'Title: Pasted methods', doc2: '', offline: false,
+  }, false, [file]);
+  const form = request.options.body;
+  assert.equal(result.source, 'live');
+  assert.equal(request.url, '/api/research-b/run/compare');
+  assert.ok(form instanceof FormData);
+  assert.deepEqual(form.getAll('files'), [file]);
+  assert.match(form.get('text'), /Title: Pasted methods/);
+  assert.equal(form.get('offline'), 'false');
+  assert.equal(new Headers(request.options.headers).has('Content-Type'), false);
+});
+
+test('unavailable live server never presents selected files as processed offline', async (t) => {
+  installBrowser(t, '5173');
+  let requests = 0;
+  globalThis.fetch = async () => { requests += 1; throw new Error('unexpected request'); };
+  const file = new File(['example'], 'private.txt', { type: 'text/plain' });
+
+  const result = await executeB02Compare('', {
+    doc1: '', doc2: '', offline: false,
+  }, false, [file]);
+  assert.equal(requests, 0);
+  assert.equal(result.source, 'offline');
+  assert.match(result.fallbackReason, /没有上传或加入离线示例/);
+});

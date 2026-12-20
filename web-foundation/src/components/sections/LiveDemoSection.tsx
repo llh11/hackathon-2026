@@ -1,4 +1,4 @@
-import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState, type FormEvent } from 'react';
+import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState, type ChangeEvent, type FormEvent } from 'react';
 import { createPortal } from 'react-dom';
 import { Link } from 'react-router-dom';
 import {
@@ -162,8 +162,26 @@ export function LiveDemoSection({ standalone = false }: LiveDemoSectionProps) {
             },
       });
 
+      const enqueueFrom = (
+        selector: string,
+        vars: gsap.TweenVars,
+        position: number,
+      ) => {
+        const targets = root.querySelectorAll(selector);
+        if (targets.length > 0) tl.from(targets, vars, position);
+      };
+      const enqueueFromTo = (
+        selector: string,
+        fromVars: gsap.TweenVars,
+        toVars: gsap.TweenVars,
+        position: number,
+      ) => {
+        const targets = root.querySelectorAll(selector);
+        if (targets.length > 0) tl.fromTo(targets, fromVars, toVars, position);
+      };
+
       // 01 WORKBENCH: 巨型英文大标题横向高阻尼冲入 -> 滞后揭示新手条与分栏工作台
-      tl.fromTo(
+      enqueueFromTo(
         '.module-en-display',
         {
           x: -72,
@@ -184,18 +202,18 @@ export function LiveDemoSection({ standalone = false }: LiveDemoSectionProps) {
           clearProps: 'clipPath,transform',
         },
         0,
-      )
-        .from(
+      );
+      enqueueFrom(
           '.module-head-meta',
           { x: 36, opacity: 0, duration: 0.95, ease: EASE_SMOOTH, clearProps: 'transform' },
           0.18,
-        )
-        .from(
+        );
+      enqueueFrom(
           '.demo-beginner-bar',
           { y: 28, opacity: 0, duration: 0.85, ease: EASE_SMOOTH, clearProps: 'transform' },
           0.3,
-        )
-        .fromTo(
+        );
+      enqueueFromTo(
           '.demo-shell',
           { clipPath: 'inset(0 0 18% 0)', y: 44, opacity: 0 },
           {
@@ -207,13 +225,13 @@ export function LiveDemoSection({ standalone = false }: LiveDemoSectionProps) {
             clearProps: 'clipPath,transform',
           },
           0.3,
-        )
-        .from(
+        );
+      enqueueFrom(
           '.demo-mode-tab',
           { y: 22, opacity: 0, duration: 0.8, stagger: 0.07, ease: EASE_SMOOTH, clearProps: 'transform' },
           0.46,
-        )
-        .from(
+        );
+      enqueueFrom(
           '.demo-pane',
           { y: 42, opacity: 0, duration: 1.0, stagger: 0.14, ease: EASE_SMOOTH, clearProps: 'transform' },
           0.46,
@@ -283,6 +301,8 @@ export function LiveDemoSection({ standalone = false }: LiveDemoSectionProps) {
   // === Tab 1 · B02 文献整理与来源核对 ===
   const [b02Doc1, setB02Doc1] = useState('');
   const [b02Doc2, setB02Doc2] = useState('');
+  const [b02Files, setB02Files] = useState<File[]>([]);
+  const [b02FileError, setB02FileError] = useState('');
   const [b02Result, setB02Result] = useState<B02CompareResponse | null>(null);
   const [b02Running, setB02Running] = useState(false);
 
@@ -392,21 +412,63 @@ export function LiveDemoSection({ standalone = false }: LiveDemoSectionProps) {
   };
 
   const handleRunB02 = async (offlineMode: boolean) => {
+    const textDocumentCount = Number(Boolean(b02Doc1.trim() || b02Doc2.trim()));
+    if (!offlineMode && b02Files.length + textDocumentCount > 8) {
+      pushToast('一次最多处理 8 份材料。请移除部分文件或减少文本框内容。');
+      return;
+    }
     setB02Running(true);
-    const res = await executeB02Compare(apiBase, {
-      doc1: b02Doc1,
-      doc2: b02Doc2,
-      offline: offlineMode,
-    });
-    setB02Result(res.data);
-    setBackendMode(res.source === 'live' ? 'live' : 'offline');
-    setLastLatencyMs(res.latencyMs);
-    setLiveCardBundle('compare', sceneResultToCaseBundle('compare', res.data, res.source));
-    setB02Running(false);
-    triggerScanEffect();
-    pushToast(
-      `B02 完成（${res.source === 'live' ? '研序服务' : '浏览器本地引擎'}）· ${res.data.summary.blocked_unverified_count} 条引文尚未核实`,
-    );
+    try {
+      const res = await executeB02Compare(apiBase, {
+        doc1: b02Doc1,
+        doc2: b02Doc2,
+        offline: offlineMode,
+      }, false, offlineMode ? [] : b02Files);
+      setBackendMode(res.source === 'live' ? 'live' : 'offline');
+      setLastLatencyMs(res.latencyMs);
+      if (b02Files.length > 0 && !offlineMode && res.source !== 'live') {
+        pushToast(res.fallbackReason || '研序服务暂不可用，所选文件没有处理。');
+        return;
+      }
+      setB02Result(res.data);
+      setLiveCardBundle('compare', sceneResultToCaseBundle('compare', res.data, res.source));
+      triggerScanEffect();
+      pushToast(
+        `B02 完成（${res.source === 'live' ? '研序服务' : '浏览器本地引擎'}）· ${res.data.summary.blocked_unverified_count} 条引文尚未核实`,
+      );
+    } catch (error) {
+      pushToast(error instanceof Error ? error.message : '文献处理失败，请检查文件后重试。');
+    } finally {
+      setB02Running(false);
+    }
+  };
+
+  const handleB02FileChange = (event: ChangeEvent<HTMLInputElement>) => {
+    const selected = Array.from(event.target.files || []);
+    const totalBytes = selected.reduce((total, file) => total + file.size, 0);
+    const validTypes = new Set(['.pdf', '.docx', '.md', '.markdown', '.txt', '.text']);
+    const invalid = selected.find((file) => !validTypes.has(file.name.slice(file.name.lastIndexOf('.')).toLowerCase()));
+    const pastedDocumentCount = Number(Boolean(b02Doc1.trim() || b02Doc2.trim()));
+    if (selected.length + pastedDocumentCount > 8) {
+      setB02FileError('文本框内容也计入材料数量，一次最多处理 8 份材料。');
+      setB02Files([]);
+      event.target.value = '';
+      return;
+    }
+    if (selected.some((file) => file.size > 20 * 1024 * 1024) || totalBytes > 60 * 1024 * 1024) {
+      setB02FileError('单个文件上限为 20 MB，本次总量上限为 60 MB。');
+      setB02Files([]);
+      event.target.value = '';
+      return;
+    }
+    if (invalid) {
+      setB02FileError(`不支持 ${invalid.name}。请选择 PDF、DOCX、Markdown 或 TXT 文件。`);
+      setB02Files([]);
+      event.target.value = '';
+      return;
+    }
+    setB02Files(selected);
+    setB02FileError('');
   };
 
   const handleRunB03 = async () => {
@@ -729,6 +791,28 @@ export function LiveDemoSection({ standalone = false }: LiveDemoSectionProps) {
                     placeholder="# Paper B Title&#10;正文与 DOI..."
                   />
                 </label>
+
+                <label className="demo-num-field">
+                  <span className="mono" style={{ fontSize: 11, color: 'var(--text-muted)' }}>
+                    上传文献文件（可选）
+                  </span>
+                  <input
+                    type="file"
+                    accept=".pdf,.docx,.md,.markdown,.txt,.text"
+                    multiple
+                    aria-label="上传 PDF、DOCX、Markdown 或 TXT 文献"
+                    onChange={handleB02FileChange}
+                  />
+                </label>
+                <p style={{ margin: '-6px 0 10px', color: 'var(--text-secondary)', fontSize: 12, lineHeight: 1.6 }}>
+                  支持 PDF、DOCX、Markdown 和 TXT，最多 8 个文件，单个不超过 20 MB、合计不超过 60 MB。点击“查询公开元数据”后，文件会发送到研序服务本次解析，不保存原文。请勿上传未经许可的敏感材料。离线运行只处理上面的文本框，所选文件不会上传。
+                </p>
+                {b02Files.length > 0 && (
+                  <p style={{ margin: '-4px 0 10px', color: 'var(--accent-primary)', fontSize: 12 }}>
+                    已选择 {b02Files.length} 个文件：{b02Files.map((file) => file.name).join('、')}
+                  </p>
+                )}
+                {b02FileError && <p role="alert" style={{ margin: '-4px 0 10px', color: 'var(--demo-danger-fg)', fontSize: 12 }}>{b02FileError}</p>}
 
                 <div className="demo-action-row">
                   <button
